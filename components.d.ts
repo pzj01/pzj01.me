@@ -61,6 +61,7 @@ declare module 'vue' {
     TechStack: typeof import('./src/components/TechStack.vue')['default']
     TheNav: typeof import('./src/components/TheNav.vue')['default']
     Toast: typeof import('./src/components/Toast.vue')['default']
+    Today: typeof import('./src/components/Today.vue')['default']
     WrapperPost: typeof import('./src/components/WrapperPost.vue')['default']
   }
 }

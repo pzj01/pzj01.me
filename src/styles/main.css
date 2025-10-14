@@ -5,7 +5,11 @@
   display: swap;
 }
 
-.font-input, [font-input] {
+pre,
+code,
+samp,
+.font-input,
+[font-input] {
   font-family: 'Input';
 }
 

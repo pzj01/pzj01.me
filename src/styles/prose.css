@@ -102,6 +102,10 @@
   @apply w-full text-center border;
 }
 
+.prose table caption {
+  @apply text-lg font-bold mb-2;
+}
+
 .prose table th {
   @apply bg-zinc-100 dark:bg-zinc-800;
 }
@@ -141,6 +145,38 @@
 
 .prose ol ul {
   @apply list-disc mt-2;
+}
+
+.prose dt {
+  @apply after:content-[':'] font-bold my-2;
+}
+
+.prose dd {
+  @apply font-italic indent-lg;
+}
+
+.prose figure img {
+  @apply mx-auto sm:w-1/2 rounded-lg;
+}
+
+.prose data {
+  @apply font-bold text-black dark:text-white;
+}
+
+.prose figure figcaption {
+  @apply text-center text-sm mt-2 text-zinc-500 dark:text-zinc-400;
+}
+
+.prose mark {
+  @apply py-0.5 px-1 rounded bg-green-200 dark:bg-green-600 text-black dark:text-white;
+}
+
+.prose del {
+  @apply text-red;
+}
+
+.prose ins {
+  @apply text-green;
 }
 
 /* TOC */

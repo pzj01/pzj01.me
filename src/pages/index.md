@@ -76,10 +76,6 @@ socialLinks:
 - @pzj01/utils：https://github.com/pzj01/utils
 - @pzj01/picpress：https://github.com/pzj01/picpress
 
-# Current Focus
-
-- 找工作
-
 # Idol
 
 - {@antfu} {@yyx990803}

@@ -683,12 +683,12 @@ console.log(reactiveObj === markRawObj) // true
 
 > [!NOTE]
 > 为什么不使用Reflect.set呢？
-> 因为Reflect.set会被代理拦截。
+> 因为代理会拦截set操作，一般情况下没有人会设置内部属性，使用`defineProperty` 是因为没有拦截它的操作。
 
 ```ts
 export function markRaw<T extends object>(value: T): T {
   // 如果对象可以扩展，则添加ReactiveFlags.SKIP标记，跳过响应式转换。
-  // Reflect.defineProperty和Object.defineProperty的区别就是它返回是布尔值
+  // Reflect.defineProperty 和 Object.defineProperty的区别就是返回值不同，分别为 Boolean和 object
   if (Object.isExtensible(value)) {
     Reflect.defineProperty(value, ReactiveFlags.SKIP, {
       value: true,
@@ -712,7 +712,7 @@ export function markRaw<T extends object>(value: T): T {
 import { def } from '@vue/shared'
 
 export function markRaw<T extends object>(value: T): Raw<T> {
-  if (Object.isExtensible(value)) {
+  if ((!hasOwn(value, ReactiveFlags.SKIP) && Object.isExtensible(value))) {
     def(value, ReactiveFlags.SKIP, true)
   }
   return value

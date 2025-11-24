@@ -15,3 +15,8 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+interface WebGLProgram {
+  attachShader: (shader: WebGLShader) => void
+  linkProgram: () => void
+}

@@ -142,21 +142,9 @@ export default defineConfig({
                   'Vitesse Theme': 'https://marketplace.visualstudio.com/items?itemName=antfu.theme-vitesse',
                   'Postman': 'https://www.postman.com',
                   'Youtube': 'https://www.youtube.com',
-                  'Jack要加油': 'https://www.douyin.com/user/MS4wLjABAAAAO-a9F9-OtKEJZjjL_CLIF-QrWBOcuGupqfH6jzu7_XW1w1bP5JVH-MMZ6ZqEjZ9v',
                 },
               }),
               handlerGitHubAt(),
-              {
-                name: 'at',
-                handler: () => false,
-                postprocess(parsed: ResolvedMagicLink) {
-                  if (parsed.text === 'JACK要加油') {
-                    parsed.link = 'https://www.douyin.com/user/MS4wLjABAAAAO-a9F9-OtKEJZjjL_CLIF-QrWBOcuGupqfH6jzu7_XW1w1bP5JVH-MMZ6ZqEjZ9v'
-                  }
-
-                  return parsed
-                },
-              },
             ],
             imageOverrides: [
               ['https://arc.net', '/images/arc.svg'],
@@ -164,7 +152,6 @@ export default defineConfig({
               ['https://code.visualstudio.com', 'https://api.iconify.design/logos:visual-studio-code.svg'],
               ['https://marketplace.visualstudio.com/items?itemName=antfu.theme-vitesse', '/images/vitesse.svg'],
               ['https://www.postman.com', 'https://api.iconify.design/logos:postman-icon.svg'],
-              ['https://www.douyin.com/user/MS4wLjABAAAAO-a9F9-OtKEJZjjL_CLIF-QrWBOcuGupqfH6jzu7_XW1w1bP5JVH-MMZ6ZqEjZ9v', 'https://p3-pc.douyinpic.com/img/aweme-avatar/tos-cn-avt-0015_164195deb27c17684e03410368b314e3~c5_300x300.jpeg'],
               ['https://www.youtube.com', 'https://api.iconify.design/logos:youtube-icon.svg'],
             ],
           })

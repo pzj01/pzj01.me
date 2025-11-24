@@ -12,6 +12,9 @@ declare global {
   const audio: typeof import('./src/composables/audio')['audio']
   const audioContext: typeof import('./src/composables/audio')['audioContext']
   const autoResetRef: typeof import('@vueuse/core')['autoResetRef']
+  const bindAttribute: typeof import('./src/utils/webgl')['bindAttribute']
+  const bindAttributes: typeof import('./src/utils/webgl')['bindAttributes']
+  const bindBuffer: typeof import('./src/utils/webgl')['bindBuffer']
   const computed: typeof import('vue')['computed']
   const computedAsync: typeof import('@vueuse/core')['computedAsync']
   const computedEager: typeof import('@vueuse/core')['computedEager']
@@ -20,13 +23,17 @@ declare global {
   const controlledComputed: typeof import('@vueuse/core')['controlledComputed']
   const controlledRef: typeof import('@vueuse/core')['controlledRef']
   const createApp: typeof import('vue')['createApp']
+  const createAttribute: typeof import('./src/utils/webgl')['createAttribute']
   const createBezier: typeof import('./src/utils/index')['createBezier']
+  const createBuffer: typeof import('./src/utils/webgl')['createBuffer']
   const createEventHook: typeof import('@vueuse/core')['createEventHook']
   const createGlobalState: typeof import('@vueuse/core')['createGlobalState']
   const createInjectionState: typeof import('@vueuse/core')['createInjectionState']
+  const createProgram: typeof import('./src/utils/webgl')['createProgram']
   const createReactiveFn: typeof import('@vueuse/core')['createReactiveFn']
   const createRef: typeof import('@vueuse/core')['createRef']
   const createReusableTemplate: typeof import('@vueuse/core')['createReusableTemplate']
+  const createShader: typeof import('./src/utils/webgl')['createShader']
   const createSharedComposable: typeof import('@vueuse/core')['createSharedComposable']
   const createTemplatePromise: typeof import('@vueuse/core')['createTemplatePromise']
   const createUnrefFn: typeof import('@vueuse/core')['createUnrefFn']
@@ -339,6 +346,9 @@ declare module 'vue' {
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
+    readonly bindAttribute: UnwrapRef<typeof import('./src/utils/webgl')['bindAttribute']>
+    readonly bindAttributes: UnwrapRef<typeof import('./src/utils/webgl')['bindAttributes']>
+    readonly bindBuffer: UnwrapRef<typeof import('./src/utils/webgl')['bindBuffer']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly computedAsync: UnwrapRef<typeof import('@vueuse/core')['computedAsync']>
     readonly computedEager: UnwrapRef<typeof import('@vueuse/core')['computedEager']>
@@ -351,9 +361,11 @@ declare module 'vue' {
     readonly createEventHook: UnwrapRef<typeof import('@vueuse/core')['createEventHook']>
     readonly createGlobalState: UnwrapRef<typeof import('@vueuse/core')['createGlobalState']>
     readonly createInjectionState: UnwrapRef<typeof import('@vueuse/core')['createInjectionState']>
+    readonly createProgram: UnwrapRef<typeof import('./src/utils/webgl')['createProgram']>
     readonly createReactiveFn: UnwrapRef<typeof import('@vueuse/core')['createReactiveFn']>
     readonly createRef: UnwrapRef<typeof import('@vueuse/core')['createRef']>
     readonly createReusableTemplate: UnwrapRef<typeof import('@vueuse/core')['createReusableTemplate']>
+    readonly createShader: UnwrapRef<typeof import('./src/utils/webgl')['createShader']>
     readonly createSharedComposable: UnwrapRef<typeof import('@vueuse/core')['createSharedComposable']>
     readonly createTemplatePromise: UnwrapRef<typeof import('@vueuse/core')['createTemplatePromise']>
     readonly createUnrefFn: UnwrapRef<typeof import('@vueuse/core')['createUnrefFn']>

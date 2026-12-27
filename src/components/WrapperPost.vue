@@ -51,9 +51,10 @@ onMounted(() => {
   </ClientOnly>
   <div p-4 font-sans>
     <article :class="!isPhotos && 'mx-auto md:w-3/4 lg:w-1/2'">
-      <h1 v-if="!isPhotos" font-display :class="!isPost && 'mb-12 lg:mb-16'" text="3xl lg:4xl pretty" font-bold>
+      <h1 v-if="!isPhotos" font-display text="3xl lg:4xl pretty" font-bold>
         {{ frontmatter?.title }}
       </h1>
+      <i mt-4 text-sm text-neutral-500>{{ frontmatter?.description }}</i>
       <DateFormat v-if="isPost" my-2 overflow-hidden block :date="frontmatter!.date!" />
       <slot />
       <div v-if="isPost" transition-colors mt-4 pl-2>

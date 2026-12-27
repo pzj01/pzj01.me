@@ -64,7 +64,7 @@ socialLinks:
 
 # About me
 
-你好，我是 {@pzj01} ，一名应届的软件专业的大学生，对于前端技术有着浓厚的兴趣，目前正在积累前端知识，希望能够在未来的工作中有所应用。
+你好，我是 {@pzj01} ，是编程爱好者，喜欢前端开发和探索开源项目。
 
 # Tech Stack
 
@@ -85,6 +85,10 @@ socialLinks:
 # Wish list
 
 - 自己组装一台台式电脑 🖥️
+
+# Demos
+
+<WebGL />
 
 # Where to find me ?
 

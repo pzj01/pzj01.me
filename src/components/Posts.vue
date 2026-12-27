@@ -8,6 +8,7 @@ const { type = 'blog' } = defineProps<{
 
 const router = useRouter()
 const posts: Post[] = router.getRoutes()
+  // 包含日期且路径以指定 type 开头
   .filter(route => route.meta.frontmatter?.date && typeof route.meta.frontmatter.date == 'string' && (route.path.startsWith(`/${type}`)))
   .map(({ path, meta: { frontmatter } }) => ({
     title: frontmatter?.title,

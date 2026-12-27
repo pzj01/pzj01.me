@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>display</title>
+    <style>
+
+.invisibled-content {
+  display: none;
+  background: #bfc;
+  opacity: 1;
+}
+
+@starting-style {
+  .invisibled-content {
+    opacity: 0;
+  }
+}
+
+.visible {
+  display: block;
+  transition: opacity 4s;
+}
+
+
+    </style>
+</head>
+<body>
+  <div>
+    <button id="button">open item</button>
+    
+    <div class="invisibled-content">
+      display none to block
+    </div>
+  </div>
+  
+</body>
+<script>
+  const button = document.querySelector("#button");
+// let isVisible = false;
+const invisibledContent = document.querySelector(".invisibled-content");
+
+button.addEventListener("click", () => {
+  invisibledContent.classList.add("visible");
+  // isVisible = !isVisible
+  // const map = invisibledContent.attributeStyleMap
+  // map.set("display", isVisible ? "block" : "none")
+  // map.set("transition", isVisible ? 'opacity 4s' : '')
+})
+</script>
+</html>

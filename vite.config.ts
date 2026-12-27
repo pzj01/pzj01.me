@@ -130,6 +130,7 @@ export default defineConfig({
             },
           })
           .use(TOC, {
+            includeLevel: [2, 3],
             containerHeaderHtml: '<div class="table-of-contents-anchor"><span /></div>',
           })
           .use(magicLink, {

@@ -6,88 +6,133 @@ import { p5i } from 'p5i'
 interface Point extends _Point {
   originX: number
   originY: number
-  alpha: number
+  baseAlpha: number
+  baseSize: number
+  twinkle: boolean
+  twinkleSpeed: number
+  twinklePhase: number
 }
 
-const SIZE = 1.75
-// 扩大移动范围
-const EXPEND = 1.5
-// 平移范围
-const PEN = 0.75
-// 点间距
+// 点间距与基础外观（直径控制在小巧范围内）
 const GAP = 30
-const MAX_OFFSET = 60
-// 灰度
-const gray = 255 * 0.451
-const SPORT_PERIOD = 8000 // ms
+const MIN_BASE_SIZE = 0.9
+const MAX_BASE_SIZE = 2.1
+const SIZE_AMPLITUDE = 0.85
+const MAX_DIAMETER = 3.2
+const GRAY = 135
+const MIN_ALPHA = 0.2
+const MAX_ALPHA = 0.88
+
+// 随机一部分点进行忽明忽暗的呼吸闪烁
+const TWINKLE_RATIO = 0.35
+
+// 波浪算法参数：D(x, y, t) = A1*sin(k1*x + φ1*t) + A2*sin(k2*y + φ2*t) + A3*N(x, y, t)
+const A1 = 1.0
+const K1 = 0.0085
+const PHI1 = 0.9
+
+const A2 = 0.85
+const K2 = 0.011
+const PHI2 = 0.65
+
+const A3 = 0.75
+const NOISE_SCALE = 0.0032
+const NOISE_SPEED = 0.14
+
+const MAX_D = A1 + A2 + A3
+// 波浪位移幅度（px）
+const WAVE_OFFSET_X = 14
+const WAVE_OFFSET_Y = 20
+
 const container = useTemplateRef('p5iContainer')
-// 记录已经绘制过的点，就可以不用重复创建已有位置的点
-const existingPoints = new Set<string>()
 const points: Point[] = []
-let _p5i: P5I
+let _p5i: P5I | undefined
+let startTime = 0
 
 onMounted(() => {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  startTime = performance.now()
+
   _p5i = p5i({
-    setup({ createCanvas, windowWidth, windowHeight, noFill, noiseSeed }) {
+    setup({ createCanvas, windowWidth, windowHeight, noFill, noiseSeed, noLoop }) {
       createCanvas(windowWidth, windowHeight)
       noFill()
       noiseSeed(Date.now())
+      rebuildPoints(windowWidth, windowHeight)
 
-      addPoints()
+      if (prefersReducedMotion)
+        noLoop()
     },
-    draw({ clear, beginShape, vertex, POINTS, endShape, width, height, strokeWeight, stroke, noise }) {
+    draw({ clear, width, height, noise, drawingContext }) {
       clear()
 
-      beginShape(POINTS) // 批量绘制点
+      const t = (performance.now() - startTime) / 1000
+      const ctx = drawingContext as CanvasRenderingContext2D
+
       for (const p of points) {
-        const xRatio = p.x / width
-        const yRatio = p.y / height
-        const now = Date.now()
+        // 使用原始坐标采样，避免帧间反馈抖动
+        const ox = p.originX
+        const oy = p.originY
 
-        // 动态噪声影响 x 和 y 的偏移
-        const nX = noise(xRatio, yRatio, now / SPORT_PERIOD) * EXPEND - PEN
-        const nY = noise(yRatio, xRatio, now / SPORT_PERIOD) * EXPEND - PEN
+        // N(x, y, t) 归一化到 [-1, 1]
+        const n = noise(ox * NOISE_SCALE, oy * NOISE_SCALE, t * NOISE_SPEED) * 2 - 1
 
-        p.x = p.originX + nX * MAX_OFFSET
-        p.y = p.originY + nY * MAX_OFFSET
+        // D(x, y, t) = A1*sin(k1*x + φ1*t) + A2*sin(k2*y + φ2*t) + A3*N(x, y, t)
+        const d = A1 * Math.sin(K1 * ox + PHI1 * t)
+          + A2 * Math.sin(K2 * oy + PHI2 * t)
+          + A3 * n
 
-        const nA = noise(p.x, p.y, now / SPORT_PERIOD) * EXPEND - PEN
+        // 将波浪高度归一化到 [0, 1]
+        const wave = Math.min(1, Math.max(0, (d / MAX_D) * 0.5 + 0.5))
 
-        // 点的灰度和透明度
-        stroke(gray, p.alpha + nA)
-        strokeWeight(SIZE) // 增加点的权重
-        // 绘制点
-        vertex(p.x, p.y)
+        p.x = ox + d * WAVE_OFFSET_X
+        p.y = oy + d * WAVE_OFFSET_Y
+
+        if (p.x < -GAP || p.x > width + GAP || p.y < -GAP || p.y > height + GAP)
+          continue
+
+        // 随机一部分点产生独立的忽明忽暗呼吸感
+        const twinkleFactor = p.twinkle
+          ? 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(t * p.twinkleSpeed + p.twinklePhase))
+          : 1
+
+        const alpha = (MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * wave * p.baseAlpha) * twinkleFactor
+        const diameter = Math.min(MAX_DIAMETER, p.baseSize + SIZE_AMPLITUDE * wave * (p.twinkle ? 1.15 : 0.7))
+        const radius = diameter * 0.5
+
+        ctx.fillStyle = `rgba(${GRAY}, ${GRAY}, ${GRAY}, ${alpha.toFixed(3)})`
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2)
+        ctx.fill()
       }
-      endShape()
     },
-    windowResized({ resizeCanvas, windowHeight, windowWidth }) {
+    windowResized({ resizeCanvas, windowWidth, windowHeight }) {
       resizeCanvas(windowWidth, windowHeight)
-      addPoints()
+      rebuildPoints(windowWidth, windowHeight)
     },
   }, container.value!)
 })
 
 onUnmounted(() => {
   points.length = 0
-  existingPoints.clear()
   _p5i?.unmount()
 })
 
-function addPoints() {
-  for (let x = -GAP / 2; x < innerWidth + GAP; x += GAP) {
-    for (let y = -GAP / 2; y < innerHeight + GAP; y += GAP) {
-      const id = `${x}-${y}`
-      // 防止重复
-      if (existingPoints.has(id))
-        continue
-      existingPoints.add(id)
+function rebuildPoints(width: number, height: number) {
+  points.length = 0
+  const padding = GAP
+  for (let x = -padding; x <= width + padding; x += GAP) {
+    for (let y = -padding; y <= height + padding; y += GAP) {
       points.push({
         x,
         y,
         originX: x,
         originY: y,
-        alpha: Math.random() * 255 + 50,
+        baseAlpha: 0.55 + Math.random() * 0.45,
+        baseSize: MIN_BASE_SIZE + Math.random() * (MAX_BASE_SIZE - MIN_BASE_SIZE),
+        twinkle: Math.random() < TWINKLE_RATIO,
+        twinkleSpeed: 1.2 + Math.random() * 2.4,
+        twinklePhase: Math.random() * Math.PI * 2,
       })
     }
   }

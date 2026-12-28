@@ -49,8 +49,7 @@ const postTags = computed<string[]>(() => {
 })
 
 const section = computed(() => {
-  const seg = route.path.split('/')[1]
-  return ['blog', 'notes', 'six'].includes(seg) ? seg : ''
+  return route.path.split('/')[1]
 })
 
 const siblings = computed(() => {
@@ -58,7 +57,7 @@ const siblings = computed(() => {
     return { prev: null, next: null }
 
   const list = router.getRoutes()
-    .filter(r => r.meta.frontmatter?.date && r.path.startsWith(`/${section.value}/`))
+    .filter(r => r.meta.frontmatter?.date && r.path.startsWith(section.value))
     .map(r => ({
       path: r.path,
       title: String(r.meta.frontmatter?.title || ''),
@@ -84,7 +83,14 @@ function back() {
 let ArtComponent: Component
 
 if (typeof window !== 'undefined') {
-  ArtComponent = defineAsyncComponent(() => import('./art/PointArt.vue'))
+
+  const pageMap = {
+    'archive': './art/PointArt.vue',
+    'tags': './art/MetaballsArt.vue',
+    'notes': './art/AuroraArt.vue',
+    'blog': './art/GridArt.vue'
+  }
+  ArtComponent = defineAsyncComponent(() => import(pageMap[section.value as keyof typeof pageMap] || './art/BlackHoleArt.vue'))
 }
 
 onMounted(() => {

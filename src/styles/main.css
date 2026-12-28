@@ -2,7 +2,7 @@
 @font-face {
   font-family: 'Input';
   src: url('/fonts/input.woff2') format('woff2');
-  display: swap;
+  font-display: swap;
 }
 
 pre,

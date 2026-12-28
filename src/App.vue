@@ -5,23 +5,29 @@ const image = reactive<Pick<HTMLImageElement, 'src' | 'alt'>>({
   alt: '',
 })
 
+function closeLightbox() {
+  isShowImg.value = false
+  document.body.style.overflow = ''
+}
+
 onMounted(() => {
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement
 
-    if (target.tagName === 'IMG' && target instanceof HTMLImageElement) {
+    if (
+      target instanceof HTMLImageElement
+    ) {
       image.src = target.src
       image.alt = target.alt
-      isShowImg.value = !isShowImg.value
-      document.body.style.overflow = isShowImg.value ? 'hidden' : 'auto'
+      isShowImg.value = true
+      document.body.style.overflow = 'hidden'
     }
   })
 
   document.addEventListener('keydown', (e) => {
     // ESC 退出
-    if (e.key === 'Escape') {
-      isShowImg.value = false
-      document.body.style.overflow = 'auto'
+    if (e.key === 'Escape' && isShowImg.value) {
+      closeLightbox()
     }
   })
 })
@@ -34,8 +40,18 @@ onMounted(() => {
   </div>
   <Teleport to="body">
     <Transition name="fade">
-      <div v-show="isShowImg" z-10 fixed inset-0 backdrop-blur flex="~ justify-center items-center">
-        <img object-contain w-full h-full max-w-screen max-h-screen :src="image.src" :alt="image.alt">
+      <div
+        v-show="isShowImg"
+        data-lightbox
+        role="dialog"
+        aria-modal="true"
+        aria-label="图片预览"
+        z-50 fixed inset-0 backdrop-blur bg="black/50"
+        flex="~ justify-center items-center"
+        cursor-zoom-out
+        @click="closeLightbox"
+      >
+        <img object-contain max-w="95vw" max-h="95vh" :src="image.src" :alt="image.alt">
       </div>
     </Transition>
   </Teleport>

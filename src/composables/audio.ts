@@ -16,10 +16,14 @@ export function provideAudioContext(app: App) {
 }
 
 export function useAudio(options?: UseMediaControlsOptions) {
-  const audio = inject<HTMLAudioElement>(audioKey)
+  const audio = inject<HTMLAudioElement | undefined>(audioKey, undefined)
 
   if (!audio) {
-    throw new Error('audio is not provided')
+    return {
+      audio: undefined as unknown as HTMLAudioElement,
+      playing: ref(false),
+      buffered: ref<[number, number][]>([]),
+    }
   }
 
   const controls = useMediaControls(audio, options)

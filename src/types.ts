@@ -1,8 +1,8 @@
 export interface Post {
   title: string
-  date: string
+  date: string | Date
   duration: string
-  tags: string
+  tags: string[]
   description: string
   path: string
   music?: string

@@ -11,7 +11,16 @@ export const useCommentStore = defineStore('comment', () => {
   const route = useRoute()
   const toast = useToast()
 
+  function getCurrentSlugs() {
+    const fullSlug = route.path.replace(/^\/+|\/+$/g, '')
+    const shortSlug = route.path.split('/').filter(Boolean).at(-1) || fullSlug
+    return { fullSlug, shortSlug }
+  }
+
   watchEffect(async () => {
+    if (typeof window === 'undefined')
+      return
+
     const { data, error } = await supabase.auth.getSession()
 
     if (error) {
@@ -20,11 +29,13 @@ export const useCommentStore = defineStore('comment', () => {
     }
 
     session.value = data.session
-    fetchComments(route.path.split('/').at(-1)!)
+    const { fullSlug, shortSlug } = getCurrentSlugs()
+    fetchComments(fullSlug, shortSlug)
   })
 
-  async function fetchComments(slug: string) {
-    const { data, error } = await supabase.from('comments').select('*').eq('post_slug', slug)
+  async function fetchComments(fullSlug: string, shortSlug?: string) {
+    const slugs = shortSlug && shortSlug !== fullSlug ? [fullSlug, shortSlug] : [fullSlug]
+    const { data, error } = await supabase.from('comments').select('*').in('post_slug', slugs)
 
     if (error) {
       console.error(error)
@@ -51,7 +62,8 @@ export const useCommentStore = defineStore('comment', () => {
       message: '添加留言成功',
     })
 
-    return fetchComments(comment.post_slug)
+    const { fullSlug, shortSlug } = getCurrentSlugs()
+    return fetchComments(fullSlug, shortSlug)
   }
 
   async function deleteComment(id: string) {
@@ -70,7 +82,8 @@ export const useCommentStore = defineStore('comment', () => {
       message: '删除留言成功',
     })
 
-    return fetchComments(route.path.split('/').at(-1)!)
+    const { fullSlug, shortSlug } = getCurrentSlugs()
+    return fetchComments(fullSlug, shortSlug)
   }
 
   async function updateComment(comment: Comment) {
@@ -89,7 +102,8 @@ export const useCommentStore = defineStore('comment', () => {
       message: '更新留言成功',
     })
 
-    return fetchComments(route.path.split('/').at(-1)!)
+    const { fullSlug, shortSlug } = getCurrentSlugs()
+    return fetchComments(fullSlug, shortSlug)
   }
 
   return {

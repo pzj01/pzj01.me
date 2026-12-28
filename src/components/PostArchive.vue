@@ -28,6 +28,7 @@ const postsYearRecord = router.getRoutes()
   }, {} as Record<number, Post[]>)
 
 const postsYearEntries = Object.entries(postsYearRecord)
+  .sort((a, b) => Number(b[0]) - Number(a[0]))
 
 // onMounted(() => console.log(postsYearEntries))
 </script>

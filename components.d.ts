@@ -55,6 +55,7 @@ declare module 'vue' {
     ResizeObserver: typeof import('./src/components/demo/ResizeObserver.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SearchModal: typeof import('./src/components/SearchModal.vue')['default']
     Shortcut: typeof import('./src/components/Shortcut.vue')['default']
     SocialLinks: typeof import('./src/components/SocialLinks.vue')['default']
     TagList: typeof import('./src/components/TagList.vue')['default']
@@ -62,7 +63,6 @@ declare module 'vue' {
     TheNav: typeof import('./src/components/TheNav.vue')['default']
     Toast: typeof import('./src/components/Toast.vue')['default']
     Today: typeof import('./src/components/Today.vue')['default']
-    Webgl: typeof import('./src/components/demo/Webgl.vue')['default']
     WebGL: typeof import('./src/components/demo/WebGL.vue')['default']
     WrapperPost: typeof import('./src/components/WrapperPost.vue')['default']
   }

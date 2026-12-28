@@ -1,10 +1,18 @@
 <script setup lang="ts">
-const { params: { tag } } = useRoute()
-const routes = useRouter().getRoutes().filter((route) => {
-  const date = route.meta.frontmatter?.date
-  const tags: string[] = route.meta.frontmatter?.tags || []
-  return date && typeof date === 'string' && tags.length && tags.includes(tag as string)
+import { compareDesc } from 'date-fns'
+
+const route = useRoute()
+const tag = computed(() => {
+  const raw = route.params.tag
+  return decodeURIComponent(Array.isArray(raw) ? raw[0] : raw || '')
 })
+const routes = computed(() =>
+  useRouter().getRoutes().filter((r) => {
+    const date = r.meta.frontmatter?.date
+    const tags: string[] = Array.isArray(r.meta.frontmatter?.tags) ? r.meta.frontmatter.tags : []
+    return Boolean(date) && tags.includes(tag.value)
+  }).sort((a, b) => compareDesc(a.meta.frontmatter!.date, b.meta.frontmatter!.date)),
+)
 </script>
 
 <template>

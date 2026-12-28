@@ -17,6 +17,9 @@ import './styles/main.css'
 import 'uno.css'
 
 export const createApp = ViteSSG(App, { routes }, ({ app, router, isClient }) => {
+  app.use(createPinia())
+  app.use(ToastService)
+
   if (isClient) {
     setupRouterScroller(router, {
       selectors: {
@@ -40,7 +43,5 @@ export const createApp = ViteSSG(App, { routes }, ({ app, router, isClient }) =>
     })
 
     provideAudio(app)
-    app.use(createPinia())
-    app.use(ToastService)
   }
 })

@@ -21,7 +21,6 @@ onMounted(() => {
       <HeaderLink to="/archive" icon="i-ri-archive-line">Archive</HeaderLink>
       <HeaderLink to="/tags" icon="i-ri-price-tag-3-line">Tags</HeaderLink>
       <HeaderLink to="/use" icon="i-ri-tools-line">Use</HeaderLink>
-      <!-- <HeaderLink to="/six" icon="https://api.iconify.design/ph:number-six-bold.svg?color=%23cfcfcf">六年之约</HeaderLink> -->
       <HeaderLink to="/notes" icon="i-ri-sticky-note-2-line">Notes</HeaderLink>
       <button
         type="button"

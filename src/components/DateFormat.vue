@@ -9,5 +9,5 @@ const { formatString = 'yyyy-MM-dd EEEE' } = defineProps<{
 </script>
 
 <template>
-  <span text-neutral-600>{{ format(date, formatString, { locale: zhCN }) }}</span>
+  <span text-neutral-600 dark:text-neutral-300>{{ format(date, formatString, { locale: zhCN }) }}</span>
 </template>

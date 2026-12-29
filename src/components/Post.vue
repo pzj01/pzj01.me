@@ -16,7 +16,7 @@ defineProps<{
     <div flex="~ gap-x-1 lg:gap-x-2 items-center" text="xs lg:sm xl:base">
       <DateFormat :date="date" />
       <span>·</span>
-      <span flex="~ items-center gap-px" text-neutral-400>
+      <span flex="~ items-center gap-px" text-neutral-600 dark:text-neutral-300>
         <i i-ri-time-line />
         {{ duration }}
       </span>

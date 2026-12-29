@@ -185,6 +185,7 @@ let rafId = 0
 let gl: WebGLRenderingContext | null = null
 let program: WebGLProgram | null = null
 let spaceBalls: SpaceBall[] = []
+let enablePointer = false
 const ballUniformData = new Float32Array(BALL_COUNT * 4)
 
 // 鼠标刀锋状态（记录上一位置与当前位置形成切割线段）
@@ -310,8 +311,10 @@ onMounted(() => {
 
   initSpaceBalls()
   handleResize()
+  enablePointer = isDesktopPointer()
   window.addEventListener('resize', handleResize, { passive: true })
-  window.addEventListener('mousemove', handleMouseMove, { passive: true })
+  if (enablePointer)
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
 
   const render = () => {
     if (!gl || !canvas)
@@ -429,7 +432,8 @@ onMounted(() => {
 onUnmounted(() => {
   cancelAnimationFrame(rafId)
   window.removeEventListener('resize', handleResize)
-  window.removeEventListener('mousemove', handleMouseMove)
+  if (enablePointer)
+    window.removeEventListener('mousemove', handleMouseMove)
   spaceBalls = []
   if (gl && program) {
     gl.deleteProgram(program)

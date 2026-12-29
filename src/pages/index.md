@@ -86,10 +86,6 @@ socialLinks:
 
 - 自己组装一台台式电脑 🖥️
 
-# Demos
-
-<WebGL />
-
 # Where to find me ?
 
 <SocialLinks :links="frontmatter.socialLinks" />

@@ -83,14 +83,15 @@ function back() {
 let ArtComponent: Component
 
 if (typeof window !== 'undefined') {
-
-  const pageMap = {
-    'archive': './art/PointArt.vue',
-    'tags': './art/MetaballsArt.vue',
-    'notes': './art/AuroraArt.vue',
-    'blog': './art/GridArt.vue'
+  const pageMap: Record<string, () => Promise<{ default: Component }>> = {
+    archive: () => import('./art/BlackHoleArt.vue'),
+    tags: () => import('./art/MetaballsArt.vue'),
+    notes: () => import('./art/AuroraArt.vue'),
+    use: () => import('./art/InkFluidArt.vue'),
+    blog: () => import('./art/GridArt.vue'),
+    photos: () => import('./art/NeuralCellArt.vue'),
   }
-  ArtComponent = defineAsyncComponent(() => import(pageMap[section.value as keyof typeof pageMap] || './art/BlackHoleArt.vue'))
+  ArtComponent = defineAsyncComponent(pageMap[section.value] || (() => import('./art/PointArt.vue')))
 }
 
 onMounted(() => {

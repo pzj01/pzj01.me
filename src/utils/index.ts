@@ -68,3 +68,21 @@ export function pascalTriangle(n: number) {
 
   return record
 }
+
+/**
+ * 判断是否为桌面端精细指针设备（排除手机与平板，仅在桌面端启用鼠标/指针交互）
+ */
+export function isDesktopPointer(): boolean {
+  if (typeof window === 'undefined')
+    return false
+
+  const ua = navigator.userAgent || ''
+  const isMobileOrTabletUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  if (isMobileOrTabletUA)
+    return false
+
+  const hasCoarsePointer = window.matchMedia('(pointer: coarse)').matches
+  const hasHover = window.matchMedia('(hover: hover)').matches
+  return !hasCoarsePointer && hasHover
+}

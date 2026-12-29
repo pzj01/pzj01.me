@@ -1,4 +1,3 @@
-import type { ResolvedMagicLink } from 'markdown-it-magic-link'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 // markdown-it
@@ -149,11 +148,11 @@ export default defineConfig({
             ],
             imageOverrides: [
               ['https://arc.net', '/images/arc.svg'],
-              ['https://www.google.com/chrome', 'https://api.iconify.design/logos:chrome.svg'],
-              ['https://code.visualstudio.com', 'https://api.iconify.design/logos:visual-studio-code.svg'],
+              ['https://www.google.com/chrome', 'https://api.iconify.design/logos/chrome.svg'],
+              ['https://code.visualstudio.com', 'https://api.iconify.design/logos/visual-studio-code.svg'],
               ['https://marketplace.visualstudio.com/items?itemName=antfu.theme-vitesse', '/images/vitesse.svg'],
-              ['https://www.postman.com', 'https://api.iconify.design/logos:postman-icon.svg'],
-              ['https://www.youtube.com', 'https://api.iconify.design/logos:youtube-icon.svg'],
+              ['https://www.postman.com', 'https://api.iconify.design/logos/postman-icon.svg'],
+              ['https://www.youtube.com', 'https://api.iconify.design/logos/youtube-icon.svg'],
             ],
           })
       },

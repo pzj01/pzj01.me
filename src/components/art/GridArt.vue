@@ -7,21 +7,30 @@ interface GridPoint {
   originY: number
   x: number
   y: number
+  energy: number
 }
 
-// 紧凑固定网格参数（保持克制，不干扰阅读）
-const GAP = 28
-const MOUSE_RADIUS = 140
-const MOUSE_STRENGTH = 10
+// 紧凑固定网格 + 柔和磁场扰动参数（保持克制，不干扰阅读）
+const GAP = 30
+const MOUSE_RADIUS = 165
+const MOUSE_STRENGTH = 14
+const POLE_RADIUS = 220
+const POLE_STRENGTH = 12
 
 const container = useTemplateRef('gridContainer')
 let grid: GridPoint[][] = []
 let cols = 0
 let rows = 0
 let _p5i: P5I | undefined
-const pointer = { x: -9999, y: -9999, active: false }
+let startTime = 0
+let enablePointer = false
+const pointer = { x: -9999, y: -9999, smoothX: -9999, smoothY: -9999, active: false }
 
 function handleMouseMove(e: MouseEvent) {
+  if (!pointer.active) {
+    pointer.smoothX = e.clientX
+    pointer.smoothY = e.clientY
+  }
   pointer.x = e.clientX
   pointer.y = e.clientY
   pointer.active = true
@@ -41,7 +50,7 @@ function rebuildGrid(width: number, height: number) {
     const y = (r - 1) * GAP
     for (let c = 0; c <= cols; c++) {
       const x = (c - 1) * GAP
-      row.push({ originX: x, originY: y, x, y })
+      row.push({ originX: x, originY: y, x, y, energy: 0 })
     }
     grid.push(row)
   }
@@ -49,9 +58,13 @@ function rebuildGrid(width: number, height: number) {
 
 onMounted(() => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  enablePointer = isDesktopPointer()
+  startTime = performance.now()
 
-  window.addEventListener('mousemove', handleMouseMove, { passive: true })
-  window.addEventListener('mouseleave', handleMouseLeave)
+  if (enablePointer) {
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
+    window.addEventListener('mouseleave', handleMouseLeave)
+  }
 
   _p5i = p5i({
     setup({ createCanvas, windowWidth, windowHeight, noLoop }) {
@@ -61,37 +74,84 @@ onMounted(() => {
       if (prefersReducedMotion)
         noLoop()
     },
-    draw({ clear, drawingContext }) {
+    draw({ clear, width, height, drawingContext }) {
       clear()
 
       const ctx = drawingContext as CanvasRenderingContext2D
-      const dark = document.documentElement.classList.contains('dark')
+      const t = prefersReducedMotion ? 0 : (performance.now() - startTime) / 1000
+      const dark = isDark.value
       const lineRgb = dark ? '255, 255, 255' : '15, 23, 42'
-      const baseLineAlpha = dark ? 0.06 : 0.045
-      const dotBaseAlpha = dark ? 0.12 : 0.09
+      const baseLineAlpha = dark ? 0.055 : 0.042
+      const dotBaseAlpha = dark ? 0.11 : 0.085
       const accentRgb = dark ? '52, 211, 153' : '16, 185, 129' // emerald
 
-      // 1. 仅在鼠标附近产生局部起伏，其余位置保持静止
+      // 平滑桌面端鼠标位置，使磁场过渡更自然
+      if (enablePointer && pointer.active) {
+        pointer.smoothX += (pointer.x - pointer.smoothX) * 0.12
+        pointer.smoothY += (pointer.y - pointer.smoothY) * 0.12
+      }
+
+      // 两个缓慢游走的虚拟磁极（李萨如轨迹），营造持续轻柔的磁场呼吸感
+      const pole1X = width * (0.5 + 0.34 * Math.sin(t * 0.23))
+      const pole1Y = height * (0.5 + 0.28 * Math.cos(t * 0.19))
+      const pole2X = width * (0.5 + 0.36 * Math.cos(t * 0.17 + 1.4))
+      const pole2Y = height * (0.5 + 0.3 * Math.sin(t * 0.21 + 0.8))
+
+      // 1. 计算磁场位移与能量（双游走磁极 + 涟漪脉冲 + 桌面端鼠标磁极）
       for (let r = 0; r <= rows; r++) {
         const row = grid[r]
         for (let c = 0; c <= cols; c++) {
           const p = row[c]
           let dx = 0
           let dy = 0
+          let energy = 0
 
-          if (pointer.active) {
-            const mx = p.originX - pointer.x
-            const my = p.originY - pointer.y
+          // 极弱的全局正弦磁感波
+          const wave = Math.sin(p.originX * 0.006 + t * 0.8) * Math.cos(p.originY * 0.006 - t * 0.6)
+          dx += wave * 2.2
+          dy += Math.cos(p.originX * 0.005 - t * 0.7) * 2.2
+
+          // 磁极 1（排斥 + 轻微切向旋涡）
+          const p1x = p.originX - pole1X
+          const p1y = p.originY - pole1Y
+          const d1 = Math.hypot(p1x, p1y)
+          if (d1 < POLE_RADIUS && d1 > 0.001) {
+            const f1 = (1 - d1 / POLE_RADIUS) ** 2
+            const inv1 = 1 / d1
+            dx += (p1x * inv1 * 0.85 - p1y * inv1 * 0.45) * f1 * POLE_STRENGTH
+            dy += (p1y * inv1 * 0.85 + p1x * inv1 * 0.45) * f1 * POLE_STRENGTH
+            energy = Math.max(energy, f1 * 0.52)
+          }
+
+          // 磁极 2（吸引 + 反向旋涡）
+          const p2x = pole2X - p.originX
+          const p2y = pole2Y - p.originY
+          const d2 = Math.hypot(p2x, p2y)
+          if (d2 < POLE_RADIUS && d2 > 0.001) {
+            const f2 = (1 - d2 / POLE_RADIUS) ** 2
+            const inv2 = 1 / d2
+            dx += (p2x * inv2 * 0.8 + p2y * inv2 * 0.4) * f2 * POLE_STRENGTH * 0.9
+            dy += (p2y * inv2 * 0.8 - p2x * inv2 * 0.4) * f2 * POLE_STRENGTH * 0.9
+            energy = Math.max(energy, f2 * 0.48)
+          }
+
+          // 桌面端鼠标磁场交互
+          if (enablePointer && pointer.active) {
+            const mx = p.originX - pointer.smoothX
+            const my = p.originY - pointer.smoothY
             const dist = Math.hypot(mx, my)
             if (dist < MOUSE_RADIUS && dist > 0.001) {
               const force = (1 - dist / MOUSE_RADIUS) ** 2
-              dx = (mx / dist) * force * MOUSE_STRENGTH
-              dy = (my / dist) * force * MOUSE_STRENGTH
+              const inv = 1 / dist
+              dx += mx * inv * force * MOUSE_STRENGTH
+              dy += my * inv * force * MOUSE_STRENGTH
+              energy = Math.max(energy, force * 0.92)
             }
           }
 
           p.x = p.originX + dx
           p.y = p.originY + dy
+          p.energy = energy
         }
       }
 
@@ -115,27 +175,20 @@ onMounted(() => {
 
       ctx.stroke()
 
-      // 3. 绘制交叉点（鼠标附近柔和点亮为 emerald）
+      // 3. 绘制交叉点（磁场能量较高处柔和点亮为 emerald）
       for (let r = 0; r <= rows; r++) {
         const row = grid[r]
         for (let c = 0; c <= cols; c++) {
           const p = row[c]
-          let glow = 0
-          if (pointer.active) {
-            const dist = Math.hypot(p.x - pointer.x, p.y - pointer.y)
-            if (dist < MOUSE_RADIUS)
-              glow = 1 - dist / MOUSE_RADIUS
-          }
-
-          if (glow > 0.02) {
-            ctx.fillStyle = `rgba(${accentRgb}, ${(dotBaseAlpha + glow * 0.45).toFixed(3)})`
+          if (p.energy > 0.03) {
+            ctx.fillStyle = `rgba(${accentRgb}, ${(dotBaseAlpha + p.energy * (dark ? 0.36 : 0.32)).toFixed(3)})`
             ctx.beginPath()
-            ctx.arc(p.x, p.y, 1.1 + glow * 1.1, 0, Math.PI * 2)
+            ctx.arc(p.x, p.y, 1.0 + p.energy * 1.15, 0, Math.PI * 2)
             ctx.fill()
           }
           else {
             ctx.fillStyle = `rgba(${lineRgb}, ${dotBaseAlpha})`
-            ctx.fillRect(p.x - 0.75, p.y - 0.75, 1.5, 1.5)
+            ctx.fillRect(p.x - 0.7, p.y - 0.7, 1.4, 1.4)
           }
         }
       }
@@ -148,8 +201,10 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  window.removeEventListener('mousemove', handleMouseMove)
-  window.removeEventListener('mouseleave', handleMouseLeave)
+  if (enablePointer) {
+    window.removeEventListener('mousemove', handleMouseMove)
+    window.removeEventListener('mouseleave', handleMouseLeave)
+  }
   grid = []
   _p5i?.unmount()
 })

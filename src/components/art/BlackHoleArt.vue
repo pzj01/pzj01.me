@@ -325,15 +325,12 @@ void main() {
 let rafId = 0
 let gl: WebGLRenderingContext | null = null
 let program: WebGLProgram | null = null
+let enablePointer = false
 const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, pulse: 0 }
 
 function handleMouseMove(e: MouseEvent) {
   pointer.targetX = (e.clientX / window.innerWidth) * 2 - 1
   pointer.targetY = -((e.clientY / window.innerHeight) * 2 - 1)
-}
-
-function handleClick() {
-  pointer.pulse = 1.0
 }
 
 function handleResize() {
@@ -387,9 +384,10 @@ onMounted(() => {
   const startTime = performance.now()
 
   handleResize()
+  enablePointer = isDesktopPointer()
   window.addEventListener('resize', handleResize, { passive: true })
-  window.addEventListener('mousemove', handleMouseMove, { passive: true })
-  window.addEventListener('click', handleClick, { passive: true })
+  if (enablePointer)
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
 
   const render = () => {
     if (!gl || !canvas)
@@ -423,8 +421,8 @@ onMounted(() => {
 onUnmounted(() => {
   cancelAnimationFrame(rafId)
   window.removeEventListener('resize', handleResize)
-  window.removeEventListener('mousemove', handleMouseMove)
-  window.removeEventListener('click', handleClick)
+  if (enablePointer)
+    window.removeEventListener('mousemove', handleMouseMove)
   if (gl && program) {
     gl.deleteProgram(program)
     program = null
